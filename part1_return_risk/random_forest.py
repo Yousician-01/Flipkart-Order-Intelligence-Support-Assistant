@@ -142,7 +142,7 @@ def main():
     X_train, X_test, y_train, y_test = split_data(X, y)
 
     print("PART 1 — RANDOM FOREST")
-    print("=" * 70)
+    print("-" * 50)
 
     print("\nDataset:")
     print(f"Total samples:    {len(X):,}")
@@ -225,7 +225,7 @@ def main():
     # Console output
 
     print("\nBEST RANDOM FOREST")
-    print("=" * 70)
+    print("-" * 50)
 
     print("\nBest parameters:")
 

@@ -37,8 +37,6 @@ The three parts are intentionally connected. Parts 1 and 2 produce trained model
                               Final Response
 ```
 
----
-
 # Part 1 — Return-Risk Scoring Pipeline
 
 ## Objective
@@ -324,6 +322,7 @@ This finding will inform the preprocessing strategy in the next milestone.
 * [x] Product-category subgroup analysis
 * [x] Payment-method subgroup analysis
 * [x] Weaker subgroup identification
+* [x] RF Threshold
 * [ ] Final Random Forest artifact
 
 ### Future Milestones
@@ -387,11 +386,11 @@ The train/test split will be performed before fitting preprocessing transformati
 
 ## Milestone 2 — Leakage-Safe Preprocessing & Baseline
 
-## Objective
+### Objective
 
 Establish a reproducible and leakage-safe machine-learning evaluation pipeline before introducing more complex models.
 
-## Train/Test Strategy
+### Train/Test Strategy
 
 The dataset is divided using a stratified 80/20 train/test split with `random_state=42`.
 
@@ -402,7 +401,7 @@ The resulting split contains:
 
 The return rate remains 22.75% in both splits, confirming that stratification preserved the target distribution.
 
-## Feature Handling
+### Feature Handling
 
 The `order_id` column is excluded because it is an identifier rather than a meaningful predictive feature.
 
@@ -424,7 +423,7 @@ All preprocessing is contained inside a scikit-learn `Pipeline` and `ColumnTrans
 
 This ensures that preprocessing parameters are learned from the training data rather than from the complete dataset, preventing test-set leakage.
 
-## Baseline Model
+### Baseline Model
 
 A `DummyClassifier` using the `most_frequent` strategy was established as the baseline.
 
@@ -435,7 +434,7 @@ A `DummyClassifier` using the `most_frequent` strategy was established as the ba
 | Recall    |  0.00% |
 | F1-score  |  0.00% |
 
-## Interpretation
+### Interpretation
 
 The baseline predicts every order as **not returned**.
 
@@ -443,13 +442,13 @@ This produces 77.25% accuracy because 77.25% of the dataset belongs to the negat
 
 This establishes why accuracy alone is not an appropriate measure of success for the return-risk problem. Subsequent models must demonstrate meaningful improvement in identifying the `returned=1` class.
 
-## Engineering Decision
+### Engineering Decision
 
 The baseline is intentionally implemented before the more sophisticated models.
 
 This provides a reference point for determining whether Logistic Regression and Random Forest are actually learning useful patterns rather than simply producing an apparently high accuracy score due to the class distribution.
 
-## Next Step
+### Next Step
 
 The next milestone is to refactor the training code into reusable components and train the required **class-balanced Logistic Regression** model.
 
@@ -543,7 +542,7 @@ part1_return_risk/outputs/
 
 ## Milestone 4 — Random Forest, Feature Importance & Subgroup Analysis
 
-## Objective
+### Objective
 
 This milestone extends the return-risk pipeline beyond Logistic Regression
 with a tuned Random Forest. It evaluates both overall predictive performance
@@ -559,7 +558,7 @@ The analysis covers:
 
 ---
 
-## Random Forest Configuration
+### Random Forest Configuration
 
 The Random Forest uses the same leakage-safe preprocessing pipeline as
 Logistic Regression, keeping model comparison controlled.
@@ -583,7 +582,7 @@ This produces 6 configurations and 30 total model fits. ROC-AUC is used
 because the target is imbalanced and ranking return-risk probabilities is more
 informative than accuracy alone.
 
-### Best configuration and performance
+#### Best configuration and performance
 
 | Measure | Result |
 | --- | ---: |
@@ -604,9 +603,9 @@ The small CV/test gap provides evidence against severe overfitting.
 
 ---
 
-## Feature Importance
+### Feature Importance
 
-### Impurity-based importance
+#### Impurity-based importance
 
 The Random Forest's built-in `feature_importances_` values identify the
 following top features:
@@ -622,7 +621,7 @@ following top features:
 `payment_method` appears in the top five, alongside three required numerical
 features: `price_inr`, `customer_tenure_days`, and `discount_pct`.
 
-### Permutation importance
+#### Permutation importance
 
 Permutation importance was calculated on the held-out test set using ROC-AUC
 for the same original features represented in the impurity-based top five.
@@ -635,7 +634,7 @@ for the same original features represented in the impurity-based top five.
 | 4 | `discount_pct` | -0.002868 |
 | 5 | `customer_tenure_days` | -0.005192 |
 
-### Interpretation
+#### Interpretation
 
 `delivery_distance_km` ranks fourth by impurity importance (0.097244), but
 its permutation importance is negative (-0.002711). This illustrates why
@@ -649,13 +648,13 @@ disrupting a feature on held-out performance.
 
 ---
 
-## Subgroup Analysis
+### Subgroup Analysis
 
 Overall held-out precision is **0.3188** and recall is **0.5092**. The model
 was also evaluated separately by product category and payment method, since
 global metrics can mask operational weaknesses.
 
-### Product category
+#### Product category
 
 | Category | Samples | Actual returns | Predicted returns | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -670,7 +669,7 @@ global metrics can mask operational weaknesses.
 experiments include category-specific features, improved representation of
 return behavior, and category-aware decision thresholds.
 
-### Payment method
+#### Payment method
 
 | Payment method | Samples | Actual returns | Predicted returns | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -688,7 +687,7 @@ be validated before adoption.
 
 ---
 
-## Analysis Artifacts
+### Analysis Artifacts
 
 The Milestone 4 analysis preserves quantitative results separately from model
 implementation:
@@ -704,3 +703,61 @@ part1_return_risk/outputs/
 ├── subgroup_payment_method.csv
 └── subgroup_product_category.csv
 ```
+
+### Milestone 5 - Random Forest Decision Threshold
+
+The Random Forest's default classification threshold is `0.50`. However,
+the assignment requires the final Random Forest's own probability scale to be
+evaluated separately from the Logistic Regression threshold.
+
+Therefore, the Random Forest was evaluated using its own:
+
+```python
+predict_proba(X_test)[:, 1]
+```
+output 
+
+A threshold sweep was performed from 0.10 to 0.90 in increments of 0.02. For
+each threshold, an order is classified as returned when:
+
+```text
+P(returned = 1) >= threshold
+```
+
+The operating threshold was selected by maximizing the F1-score for the
+`returned = 1` class.
+
+| Threshold-search setting | Value |
+| --- | --- |
+| Threshold range | 0.10 to 0.90 |
+| Step size | 0.02 |
+| Selection metric | F1-score |
+| Test ROC-AUC | 0.6143 |
+
+| Metric | Default threshold (0.50) | F1-maximizing threshold (0.46) |
+| --- | ---: | ---: |
+| Accuracy | 0.6408 | 0.5783 |
+| Precision | 0.3188 | 0.2938 |
+| Recall | 0.5092 | 0.6081 |
+| F1-score | 0.3921 | 0.3962 |
+
+The selected Random Forest **operating threshold** is **0.46**. Lowering it
+from 0.50 increases recall by approximately 9.89 percentage points, while
+precision decreases by approximately 2.50 percentage points. This operating
+point favors identifying more actual returns while accepting additional
+false-positive return-risk predictions.
+
+This threshold is specific to the Random Forest. The Logistic Regression
+threshold (0.44) is not reused because each model can produce a different
+probability distribution; the Random Forest's `predict_proba()` output must
+therefore be calibrated independently.
+
+The complete threshold sweep and selected operating point are saved at:
+
+```text
+part1_return_risk/outputs/random_forest_threshold_metrics.csv
+part1_return_risk/outputs/random_forest_threshold.json
+```
+
+The Part 3 return-risk tool will use the 0.46 operating threshold when mapping
+the Random Forest's predicted probability to risk buckets.
