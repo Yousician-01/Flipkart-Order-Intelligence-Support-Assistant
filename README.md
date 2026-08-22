@@ -761,3 +761,50 @@ part1_return_risk/outputs/random_forest_threshold.json
 
 The Part 3 return-risk tool will use the 0.46 operating threshold when mapping
 the Random Forest's predicted probability to risk buckets.
+
+---
+
+### Final Model Serialization
+
+The validated preprocessing and Random Forest pipeline has been serialized
+and verified successfully at:
+
+```text
+models/return_risk_model.pkl
+```
+
+The final Random Forest configuration is:
+
+```text
+max_depth:     6
+n_estimators:  100
+Best CV ROC-AUC: 0.6178
+```
+
+Before serialization, the Random Forest's own `predict_proba()` output was
+used to perform the required threshold sweep. The F1-maximizing operating
+threshold was:
+```text
+t*_rf = 0.46
+```
+At this threshold:
+
+```text
+Precision: 0.2938
+Recall:    0.6081
+F1-score:  0.3962
+```
+
+The threshold is stored separately in:
+
+`part1_return_risk/outputs/random_forest_threshold.json`
+
+The complete pipeline was reloaded successfully and verified with both
+`predict()` and `predict_proba()`.
+
+The model artifact is ready to be consumed by Part 3 as the
+`check_return_risk` tool.
+
+### Next
+
+**Part 2 — Product Image Classification**
