@@ -1,0 +1,25 @@
+{
+    "model": "LogisticRegression",
+    "class_weight": "balanced",
+    "random_state": 42,
+    "test_size": 0.2,
+    "train_samples": 4800,
+    "test_samples": 1200,
+    "train_return_rate": 0.2275,
+    "test_return_rate": 0.2275,
+    "default_threshold": {
+        "threshold": 0.5,
+        "accuracy": 0.5916666666666667,
+        "precision": 0.2964352720450281,
+        "recall": 0.5787545787545788,
+        "f1": 0.3920595533498759,
+        "roc_auc": 0.6252632660399652
+    },
+    "optimized_threshold": {
+        "threshold": 0.44,
+        "accuracy": 0.5016666666666667,
+        "precision": 0.28010825439783493,
+        "recall": 0.7582417582417582,
+        "f1": 0.4090909090909091
+    }
+}

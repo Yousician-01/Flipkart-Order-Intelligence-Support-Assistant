@@ -297,8 +297,8 @@ This finding will inform the preprocessing strategy in the next milestone.
 * [x] MAR mechanism identified
 * [x] Leakage-safe preprocessing pipeline
 * [x] DummyClassifier baseline
-* [ ] Logistic Regression
-* [ ] Decision-threshold analysis
+* [x] Logistic Regression
+* [x] Decision-threshold analysis
 * [ ] Random Forest + GridSearchCV
 * [ ] Feature importance analysis
 * [ ] Permutation importance
@@ -437,3 +437,79 @@ The Logistic Regression stage will evaluate:
 * F1-score
 * ROC-AUC
 * Decision-threshold performance from 0.1 to 0.9
+
+## Milestone 3 — Logistic Regression & Threshold Optimization
+
+### Objective
+
+Train the required class-balanced Logistic Regression model and investigate
+how the classification threshold affects the precision/recall trade-off.
+
+### Logistic Regression Configuration
+
+The model uses:
+
+- `class_weight="balanced"`
+- `random_state=42`
+- `max_iter=1000`
+
+The same leakage-safe preprocessing pipeline established in Milestone 2
+is used inside the model pipeline.
+
+### Default Threshold Results
+
+At the standard classification threshold of 0.50:
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 59.17% |
+| Precision | 29.64% |
+| Recall | 57.88% |
+| F1-score | 39.21% |
+| ROC-AUC | 62.53% |
+
+The ROC-AUC of 0.6253 indicates that the model has predictive signal
+above random ranking, although there is substantial room for improvement.
+
+### Threshold Optimization
+
+A threshold sweep from 0.10 to 0.90 was performed.
+
+The threshold maximizing F1-score was:
+
+> **0.44**
+
+Results at the selected threshold:
+
+| Metric | Default (0.50) | Optimized (0.44) |
+|---|---:|---:|
+| Accuracy | 59.17% | 50.17% |
+| Precision | 29.64% | 28.01% |
+| Recall | 57.88% | 75.82% |
+| F1-score | 39.21% | 40.91% |
+
+### Threshold Trade-off
+
+Reducing the threshold from 0.50 to 0.44 increases recall from
+57.88% to 75.82%, an improvement of **17.94 percentage points**.
+
+Precision decreases from 29.64% to 28.01%, a reduction of **1.63
+percentage points**.
+
+The F1-score also improves from 39.21% to 40.91%.
+
+Therefore, 0.44 provides the best F1 balance among the evaluated
+thresholds.
+
+The result demonstrates the operational trade-off of the return-risk
+classifier: lowering the threshold allows the system to identify more
+potential returns, at the cost of flagging more non-returning orders.
+
+### Experiment Artifacts
+
+The experiment produces:
+
+```text
+part1_return_risk/outputs/
+├── logistic_metrics.json
+└── threshold_results.csv
