@@ -295,8 +295,8 @@ This finding will inform the preprocessing strategy in the next milestone.
 * [x] Return rate by product category analyzed
 * [x] Return rate by payment method analyzed
 * [x] MAR mechanism identified
-* [ ] Leakage-safe preprocessing pipeline
-* [ ] DummyClassifier baseline
+* [x] Leakage-safe preprocessing pipeline
+* [x] DummyClassifier baseline
 * [ ] Logistic Regression
 * [ ] Decision-threshold analysis
 * [ ] Random Forest + GridSearchCV
@@ -358,3 +358,82 @@ The missingness mechanism of `rating_given` is investigated before deciding how 
 The next step is to construct a **leakage-safe preprocessing pipeline** using `ColumnTransformer` and `Pipeline`, followed by the required `DummyClassifier` baseline.
 
 The train/test split will be performed before fitting preprocessing transformations so that information from the held-out test set cannot influence the training pipeline.
+
+---
+
+# Milestone 2 — Leakage-Safe Preprocessing & Baseline
+
+## Objective
+
+Establish a reproducible and leakage-safe machine-learning evaluation pipeline before introducing more complex models.
+
+## Train/Test Strategy
+
+The dataset is divided using a stratified 80/20 train/test split with `random_state=42`.
+
+The resulting split contains:
+
+* 4,800 training samples
+* 1,200 test samples
+
+The return rate remains 22.75% in both splits, confirming that stratification preserved the target distribution.
+
+## Feature Handling
+
+The `order_id` column is excluded because it is an identifier rather than a meaningful predictive feature.
+
+Features are divided into numerical and categorical groups.
+
+Numerical features use:
+
+```text
+Median Imputation → Standard Scaling
+```
+
+Categorical features use:
+
+```text
+Most-Frequent Imputation → One-Hot Encoding
+```
+
+All preprocessing is contained inside a scikit-learn `Pipeline` and `ColumnTransformer`.
+
+This ensures that preprocessing parameters are learned from the training data rather than from the complete dataset, preventing test-set leakage.
+
+## Baseline Model
+
+A `DummyClassifier` using the `most_frequent` strategy was established as the baseline.
+
+| Metric    |  Score |
+| --------- | -----: |
+| Accuracy  | 77.25% |
+| Precision |  0.00% |
+| Recall    |  0.00% |
+| F1-score  |  0.00% |
+
+## Interpretation
+
+The baseline predicts every order as **not returned**.
+
+This produces 77.25% accuracy because 77.25% of the dataset belongs to the negative class. However, the model identifies none of the actual returns, producing zero recall and zero F1-score for the positive class.
+
+This establishes why accuracy alone is not an appropriate measure of success for the return-risk problem. Subsequent models must demonstrate meaningful improvement in identifying the `returned=1` class.
+
+## Engineering Decision
+
+The baseline is intentionally implemented before the more sophisticated models.
+
+This provides a reference point for determining whether Logistic Regression and Random Forest are actually learning useful patterns rather than simply producing an apparently high accuracy score due to the class distribution.
+
+## Next Step
+
+The next milestone is to refactor the training code into reusable components and train the required **class-balanced Logistic Regression** model.
+
+The Logistic Regression stage will evaluate:
+
+* Accuracy
+* Precision
+* Recall
+* F1-score
+* ROC-AUC
+* Decision-threshold performance from 0.1 to 0.9
