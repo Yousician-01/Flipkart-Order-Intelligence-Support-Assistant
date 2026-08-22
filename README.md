@@ -281,7 +281,7 @@ This finding will inform the preprocessing strategy in the next milestone.
 
 ---
 
-# Milestone 1 Status
+### Milestone 1 — Dataset Generation & Verification
 
 * [x] Project environment initialized
 * [x] Repository initialized
@@ -295,15 +295,39 @@ This finding will inform the preprocessing strategy in the next milestone.
 * [x] Return rate by product category analyzed
 * [x] Return rate by payment method analyzed
 * [x] MAR mechanism identified
+
+### Milestone 2 — Leakage-Safe Preprocessing & Baseline
+
 * [x] Leakage-safe preprocessing pipeline
+* [x] Stratified train/test split
 * [x] DummyClassifier baseline
-* [x] Logistic Regression
-* [x] Decision-threshold analysis
-* [ ] Random Forest + GridSearchCV
-* [ ] Feature importance analysis
-* [ ] Permutation importance
-* [ ] Subgroup performance analysis
+* [x] Baseline metrics recorded
+
+### Milestone 3 — Logistic Regression & Threshold Optimization
+
+* [x] Class-balanced Logistic Regression
+* [x] Default-threshold evaluation
+* [x] Threshold sweep
+* [x] F1-maximizing threshold identified
+* [x] Precision/recall trade-off analyzed
+
+### Milestone 4 — Random Forest & Model Interpretation
+
+* [x] Random Forest + GridSearchCV
+* [x] 5-fold StratifiedKFold
+* [x] ROC-AUC model selection
+* [x] Held-out test evaluation
+* [x] CV/test ROC-AUC gap analysis
+* [x] Impurity-based feature importance
+* [x] Permutation importance
+* [x] Feature-importance comparison
+* [x] Product-category subgroup analysis
+* [x] Payment-method subgroup analysis
+* [x] Weaker subgroup identification
 * [ ] Final Random Forest artifact
+
+### Future Milestones
+
 * [ ] Part 2 image classifier
 * [ ] Part 3 support agent
 
@@ -361,7 +385,7 @@ The train/test split will be performed before fitting preprocessing transformati
 
 ---
 
-# Milestone 2 — Leakage-Safe Preprocessing & Baseline
+## Milestone 2 — Leakage-Safe Preprocessing & Baseline
 
 ## Objective
 
@@ -513,3 +537,170 @@ The experiment produces:
 part1_return_risk/outputs/
 ├── logistic_metrics.json
 └── threshold_results.csv
+```
+
+---
+
+## Milestone 4 — Random Forest, Feature Importance & Subgroup Analysis
+
+## Objective
+
+This milestone extends the return-risk pipeline beyond Logistic Regression
+with a tuned Random Forest. It evaluates both overall predictive performance
+and model behavior across features and operational subgroups.
+
+The analysis covers:
+
+* Random Forest model selection with cross-validation
+* held-out test evaluation and CV/test comparison
+* impurity-based and permutation feature importance
+* product-category and payment-method subgroup analysis
+* identification of weaker-performing subgroups
+
+---
+
+## Random Forest Configuration
+
+The Random Forest uses the same leakage-safe preprocessing pipeline as
+Logistic Regression, keeping model comparison controlled.
+
+```python
+RandomForestClassifier(
+    class_weight="balanced",
+    random_state=42
+)
+```
+
+`GridSearchCV` evaluates the following parameter grid using 5-fold
+`StratifiedKFold` cross-validation and ROC-AUC scoring:
+
+| Parameter | Values |
+| --- | --- |
+| `n_estimators` | 100, 200 |
+| `max_depth` | 6, 10, `None` |
+
+This produces 6 configurations and 30 total model fits. ROC-AUC is used
+because the target is imbalanced and ranking return-risk probabilities is more
+informative than accuracy alone.
+
+### Best configuration and performance
+
+| Measure | Result |
+| --- | ---: |
+| Best parameters | `max_depth=6`, `n_estimators=100` |
+| Best CV ROC-AUC | 0.6178 |
+| Test ROC-AUC | 0.6143 |
+| CV/test ROC-AUC gap | 0.0035 |
+
+The small CV/test gap provides evidence against severe overfitting.
+
+| Held-out test metric | Score |
+| --- | ---: |
+| Accuracy | 0.6408 |
+| Precision | 0.3188 |
+| Recall | 0.5092 |
+| F1-score | 0.3921 |
+| ROC-AUC | 0.6143 |
+
+---
+
+## Feature Importance
+
+### Impurity-based importance
+
+The Random Forest's built-in `feature_importances_` values identify the
+following top features:
+
+| Rank | Encoded feature | Semantic feature | Importance |
+| ---: | --- | --- | ---: |
+| 1 | `payment_method_COD` | `payment_method` | 0.166461 |
+| 2 | `price_inr` | `price_inr` | 0.137116 |
+| 3 | `customer_tenure_days` | `customer_tenure_days` | 0.107431 |
+| 4 | `delivery_distance_km` | `delivery_distance_km` | 0.097244 |
+| 5 | `discount_pct` | `discount_pct` | 0.089011 |
+
+`payment_method` appears in the top five, alongside three required numerical
+features: `price_inr`, `customer_tenure_days`, and `discount_pct`.
+
+### Permutation importance
+
+Permutation importance was calculated on the held-out test set using ROC-AUC
+for the same original features represented in the impurity-based top five.
+
+| Rank | Feature | Permutation importance |
+| ---: | --- | ---: |
+| 1 | `payment_method` | 0.097461 |
+| 2 | `price_inr` | 0.008015 |
+| 3 | `delivery_distance_km` | -0.002711 |
+| 4 | `discount_pct` | -0.002868 |
+| 5 | `customer_tenure_days` | -0.005192 |
+
+### Interpretation
+
+`delivery_distance_km` ranks fourth by impurity importance (0.097244), but
+its permutation importance is negative (-0.002711). This illustrates why
+impurity importance alone should not be treated as definitive evidence of
+held-out predictive value: continuous variables can receive extra split-based
+importance because they offer many possible split points.
+
+Both measures are retained. Impurity importance describes how the forest uses
+features internally, while permutation importance measures the effect of
+disrupting a feature on held-out performance.
+
+---
+
+## Subgroup Analysis
+
+Overall held-out precision is **0.3188** and recall is **0.5092**. The model
+was also evaluated separately by product category and payment method, since
+global metrics can mask operational weaknesses.
+
+### Product category
+
+| Category | Samples | Actual returns | Predicted returns | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Electronics | 261 | 52 | 61 | 0.2787 | 0.3269 |
+| Footwear | 217 | 56 | 84 | 0.3333 | 0.5000 |
+| Apparel | 385 | 100 | 155 | 0.3419 | 0.5300 |
+| Beauty | 116 | 31 | 38 | 0.5000 | 0.6129 |
+| Home | 221 | 34 | 98 | 0.2245 | 0.6471 |
+
+**Electronics** is the weakest product-category subgroup, with recall of
+0.3269—18.22 percentage points below overall recall. Potential follow-up
+experiments include category-specific features, improved representation of
+return behavior, and category-aware decision thresholds.
+
+### Payment method
+
+| Payment method | Samples | Actual returns | Predicted returns | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prepaid Card | 283 | 49 | 2 | 0.0000 | 0.0000 |
+| Prepaid UPI | 294 | 48 | 3 | 0.6667 | 0.0417 |
+| Wallet | 120 | 21 | 2 | 0.5000 | 0.0476 |
+| COD | 503 | 155 | 429 | 0.3170 | 0.8774 |
+
+**Prepaid Card** is the weakest payment-method subgroup, with zero recall,
+compared with 0.8774 for COD. This is notable because `payment_method` is the
+strongest impurity-based feature. Future experiments may assess
+payment-method-specific calibration, thresholds, representation of prepaid
+return examples, or additional behavioral features. These interventions must
+be validated before adoption.
+
+---
+
+## Analysis Artifacts
+
+The Milestone 4 analysis preserves quantitative results separately from model
+implementation:
+
+```text
+part1_return_risk/outputs/
+├── random_forest_analysis.json
+├── random_forest_cv_results.csv
+├── random_forest_feature_importance.csv
+├── random_forest_metrics.json
+├── random_forest_permutation_importance.csv
+├── subgroup_analysis.json
+├── subgroup_payment_method.csv
+└── subgroup_product_category.csv
+```

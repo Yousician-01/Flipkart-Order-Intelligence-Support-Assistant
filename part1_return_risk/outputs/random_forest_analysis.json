@@ -1,0 +1,43 @@
+{
+    "best_cv_roc_auc": 0.6178362757711738,
+    "test_roc_auc": 0.6142861094317404,
+    "cv_test_roc_auc_gap": 0.0035501663394333915,
+    "best_params": {
+        "classifier__max_depth": 6,
+        "classifier__n_estimators": 100
+    },
+    "top_5_features": [
+        {
+            "feature": "payment_method_COD",
+            "semantic_feature": "payment_method",
+            "importance": 0.16646112570863122
+        },
+        {
+            "feature": "price_inr",
+            "semantic_feature": "price_inr",
+            "importance": 0.1371158280613195
+        },
+        {
+            "feature": "customer_tenure_days",
+            "semantic_feature": "customer_tenure_days",
+            "importance": 0.1074306316901857
+        },
+        {
+            "feature": "delivery_distance_km",
+            "semantic_feature": "delivery_distance_km",
+            "importance": 0.09724351393680254
+        },
+        {
+            "feature": "discount_pct",
+            "semantic_feature": "discount_pct",
+            "importance": 0.08901062015778392
+        }
+    ],
+    "payment_method_in_top_5": true,
+    "required_numeric_features_in_top_5": [
+        "customer_tenure_days",
+        "discount_pct",
+        "price_inr"
+    ],
+    "numeric_requirement_satisfied": true
+}

@@ -1,0 +1,34 @@
+{
+    "model": "RandomForestClassifier",
+    "random_state": 42,
+    "test_size": 0.2,
+    "cv": {
+        "strategy": "StratifiedKFold",
+        "n_splits": 5,
+        "shuffle": true,
+        "scoring": "roc_auc"
+    },
+    "grid": {
+        "n_estimators": [
+            100,
+            200
+        ],
+        "max_depth": [
+            6,
+            10,
+            null
+        ]
+    },
+    "best_params": {
+        "classifier__max_depth": 6,
+        "classifier__n_estimators": 100
+    },
+    "best_cv_roc_auc": 0.6178362757711738,
+    "test_metrics": {
+        "accuracy": 0.6408333333333334,
+        "precision": 0.31880733944954126,
+        "recall": 0.5091575091575091,
+        "f1": 0.3921015514809591,
+        "roc_auc": 0.6142861094317404
+    }
+}
