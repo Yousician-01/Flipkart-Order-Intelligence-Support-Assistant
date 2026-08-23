@@ -1,0 +1,19 @@
+TEST 9 — POLICY: HOME PRODUCT RETURN WINDOW
+--------------------------------------------------
+User: Can eligible home products be returned within 10 days of delivery?
+Intent: policy
+Response: {'answer': 'Eligible home products can be returned within 10 days of delivery if they are unused and in resalable condition', 'source': 'policy_kb', 'confidence': 0.9241704940795898}
+
+Retrieved chunks:
+- return_home | return_home_chunk_1 | similarity=0.9242
+  Eligible home products can be returned within 10 days of delivery if they are unused and in resalable condition
+- return_electronics | return_electronics_chunk_1 | similarity=0.6851
+  Eligible electronics can be returned within 10 days of delivery when the product is defective, damaged, or materially different from the ordered item
+- return_home | return_home_chunk_2 | similarity=0.5823
+  Products damaged after delivery through customer use may not qualify for return
+
+Groundedness check:
+Best similarity: 0.9241704940795898
+Threshold: 0.6
+Grounded: True
+Reason: At least one retrieved policy chunk cleared the minimum similarity threshold.

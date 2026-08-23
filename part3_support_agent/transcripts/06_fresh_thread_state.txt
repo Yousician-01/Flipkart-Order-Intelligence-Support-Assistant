@@ -1,0 +1,12 @@
+TEST 6 — FRESH CONVERSATION
+--------------------------------------------------
+User: Tell me about the result from before.
+Intent: policy
+Tool result in fresh state: None
+Response: {'answer': 'I’m unable to answer that policy question from the available policy information.', 'source': 'policy_kb', 'confidence': 0.21070873737335205}
+
+Groundedness check:
+Best similarity: 0.21070873737335205
+Threshold: 0.6
+Grounded: False
+Reason: No retrieved policy chunk cleared the minimum similarity threshold.

@@ -1,0 +1,6 @@
+TEST 3 — RETURN RISK TOOL
+--------------------------------------------------
+User: What is the return risk for this order?
+Intent: return_risk
+Response: {'answer': 'The predicted return probability is 0.6696, which falls into the High risk category.', 'source': 'return_risk_tool', 'confidence': 0.669626617474088}
+Tool result: {'return_probability': 0.669626617474088, 'risk_bucket': 'High'}

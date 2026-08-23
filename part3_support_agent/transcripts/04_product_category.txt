@@ -1,0 +1,7 @@
+TEST 4 — PRODUCT CATEGORY TOOL
+--------------------------------------------------
+User: What category does this product image belong to?
+Image: data/sample_images/00002_Trouser.png
+Intent: product_category
+Response: {'answer': 'The product is classified as Trouser.', 'source': 'image_classifier_tool', 'confidence': 0.9998986721038818}
+Tool result: {'category': 'Trouser', 'confidence': 0.9998986721038818}

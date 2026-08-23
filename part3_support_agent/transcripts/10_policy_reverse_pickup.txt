@@ -1,0 +1,19 @@
+TEST 10 — POLICY: REVERSE PICKUP
+--------------------------------------------------
+User: Is reverse pickup available for eligible returns?
+Intent: policy
+Response: {'answer': 'Reverse pickup is available for eligible return requests where pickup service is supported for the delivery address', 'source': 'policy_kb', 'confidence': 0.8296687602996826}
+
+Retrieved chunks:
+- reverse_pickup | reverse_pickup_chunk_1 | similarity=0.8297
+  Reverse pickup is available for eligible return requests where pickup service is supported for the delivery address
+- reverse_pickup_failed | reverse_pickup_failed_chunk_1 | similarity=0.6879
+  If a scheduled reverse pickup cannot be completed, another pickup attempt may be arranged depending on serviceability
+- return_wrong_item | return_wrong_item_chunk_1 | similarity=0.4251
+  If the delivered item does not match the item ordered, the customer can raise a return request through the order support flow
+
+Groundedness check:
+Best similarity: 0.8296687602996826
+Threshold: 0.6
+Grounded: True
+Reason: At least one retrieved policy chunk cleared the minimum similarity threshold.

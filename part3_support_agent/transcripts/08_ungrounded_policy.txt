@@ -1,0 +1,19 @@
+TEST 8 — UNGROUNDED POLICY QUESTION
+--------------------------------------------------
+User: What is the policy for changing my account password?
+Intent: policy
+Response: {'answer': 'I’m unable to answer that policy question from the available policy information.', 'source': 'policy_kb', 'confidence': 0.1305147409439087}
+
+Retrieved chunks:
+- prepaid_refund | prepaid_refund_chunk_1 | similarity=0.1305
+  For an approved prepaid-order return, the refund is initiated after the returned item passes the applicable verification
+- exchange | exchange_chunk_2 | similarity=0.1287
+  The replacement is subject to stock availability and the same required product-condition checks
+- exchange | exchange_chunk_1 | similarity=0.1214
+  Exchange is available only for products and situations where the applicable category policy supports exchange
+
+Groundedness check:
+Best similarity: 0.1305147409439087
+Threshold: 0.6
+Grounded: False
+Reason: No retrieved policy chunk cleared the minimum similarity threshold.

@@ -1,0 +1,16 @@
+TEST 5 — SAME-THREAD CONVERSATIONAL STATE
+--------------------------------------------------
+
+TURN 1
+--------------------------------------------------
+User: What is the return risk for this order?
+Intent: return_risk
+Response: {'answer': 'The predicted return probability is 0.6696, which falls into the High risk category.', 'source': 'return_risk_tool', 'confidence': 0.6696266174740881}
+Tool result: {'return_probability': 0.6696266174740881, 'risk_bucket': 'High'}
+
+TURN 2
+--------------------------------------------------
+User: Tell me about the result from before.
+Intent: return_risk
+Tool result still in state: {'return_probability': 0.6696266174740881, 'risk_bucket': 'High'}
+Response: {'answer': 'The predicted return probability is 0.6696, which falls into the High risk category.', 'source': 'return_risk_tool', 'confidence': 0.6696266174740881}

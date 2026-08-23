@@ -18,9 +18,8 @@ def intent_node(state: AgentState) -> AgentState:
     """
     Determine the user's support intent.
 
-    Initial implementation is intentionally simple.
-    The few-shot LLM-driven intent classification will be
-    added during Task 6.
+    The deterministic classifier supports MOCK_LLM mode and
+    uses conversation state to interpret follow-up requests.
     """
 
     intent = classify_intent(

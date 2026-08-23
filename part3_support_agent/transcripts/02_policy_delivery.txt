@@ -1,0 +1,19 @@
+TEST 2 — POLICY: DELIVERY SLA
+--------------------------------------------------
+User: How long does standard delivery take?
+Intent: policy
+Response: {'answer': 'Standard delivery usually takes 3 to 7 business days after the order is confirmed', 'source': 'policy_kb', 'confidence': 0.8778706192970276}
+
+Retrieved chunks:
+- delivery_standard | delivery_standard_chunk_1 | similarity=0.8779
+  Standard delivery usually takes 3 to 7 business days after the order is confirmed
+- delivery_standard | delivery_standard_chunk_2 | similarity=0.5191
+  The estimated delivery date shown for the order is the primary reference for the expected delivery timeline
+- delivery_delayed | delivery_delayed_chunk_2 | similarity=0.4825
+  A delivery delay does not automatically mean that the order has been cancelled
+
+Groundedness check:
+Best similarity: 0.8778706192970276
+Threshold: 0.6
+Grounded: True
+Reason: At least one retrieved policy chunk cleared the minimum similarity threshold.

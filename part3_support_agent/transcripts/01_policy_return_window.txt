@@ -1,0 +1,19 @@
+TEST 1 — POLICY: RETURN WINDOW
+--------------------------------------------------
+User: How long do I have to return a pair of shoes?
+Intent: policy
+Response: {'answer': 'Footwear can be returned within 7 days of delivery if it has not been worn outdoors and remains in its original condition', 'source': 'policy_kb', 'confidence': 0.6878697872161865}
+
+Retrieved chunks:
+- return_footwear | return_footwear_chunk_1 | similarity=0.6879
+  Footwear can be returned within 7 days of delivery if it has not been worn outdoors and remains in its original condition
+- return_apparel | return_apparel_chunk_1 | similarity=0.5266
+  Apparel items can be returned within 7 days of delivery if the item is unused and has its original tags attached
+- return_home | return_home_chunk_1 | similarity=0.4900
+  Eligible home products can be returned within 10 days of delivery if they are unused and in resalable condition
+
+Groundedness check:
+Best similarity: 0.6878697872161865
+Threshold: 0.6
+Grounded: True
+Reason: At least one retrieved policy chunk cleared the minimum similarity threshold.
