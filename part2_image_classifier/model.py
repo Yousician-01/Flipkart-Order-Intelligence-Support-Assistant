@@ -29,6 +29,31 @@ def build_model():
 
     return model
 
+def extract_backbone_features(model, images):
+    """
+    Extract the 512-dimensional feature representation produced
+    by the frozen ResNet-18 backbone.
+
+    The classifier head is deliberately excluded.
+    """
+
+    x = model.conv1(images)
+    x = model.bn1(x)
+    x = model.relu(x)
+    x = model.maxpool(x)
+
+    x = model.layer1(x)
+    x = model.layer2(x)
+    x = model.layer3(x)
+    x = model.layer4(x)
+
+    x = model.avgpool(x)
+
+    x = torch.flatten(x, 1)
+
+    return x
+
+
 def get_trainable_parameters(model):
     """
     Return only parameters that should be optimized.
