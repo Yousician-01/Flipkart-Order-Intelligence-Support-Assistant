@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from knowledge.chunker import PolicyChunk
+from part3_support_agent.knowledge.chunker import PolicyChunk
 
 
 MODEL_NAME = "all-MiniLM-L6-v2"

@@ -5,7 +5,7 @@ import json
 import faiss
 import numpy as np
 
-from knowledge.chunker import PolicyChunk
+from part3_support_agent.knowledge.chunker import PolicyChunk
 
 
 INDEX_DIR = Path("part3_support_agent/outputs/index")
