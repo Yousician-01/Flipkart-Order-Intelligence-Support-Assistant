@@ -11,3 +11,6 @@ __pycache__/
 .vscode/
 
 .DS_Store
+
+# Generated Part 2 feature caches
+part2_image_classifier/outputs/features/
