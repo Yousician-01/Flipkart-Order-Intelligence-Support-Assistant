@@ -1,0 +1,152 @@
+[
+  {
+    "chunk_id": "return_apparel_chunk_1",
+    "document_id": "return_apparel",
+    "text": "Apparel items can be returned within 7 days of delivery if the item is unused and has its original tags attached"
+  },
+  {
+    "chunk_id": "return_apparel_chunk_2",
+    "document_id": "return_apparel",
+    "text": "The item must be in its original condition and packaging where applicable"
+  },
+  {
+    "chunk_id": "return_footwear_chunk_1",
+    "document_id": "return_footwear",
+    "text": "Footwear can be returned within 7 days of delivery if it has not been worn outdoors and remains in its original condition"
+  },
+  {
+    "chunk_id": "return_footwear_chunk_2",
+    "document_id": "return_footwear",
+    "text": "Original packaging and tags should be retained for the return"
+  },
+  {
+    "chunk_id": "return_electronics_chunk_1",
+    "document_id": "return_electronics",
+    "text": "Eligible electronics can be returned within 10 days of delivery when the product is defective, damaged, or materially different from the ordered item"
+  },
+  {
+    "chunk_id": "return_electronics_chunk_2",
+    "document_id": "return_electronics",
+    "text": "Serial numbers and included accessories must be intact"
+  },
+  {
+    "chunk_id": "return_home_chunk_1",
+    "document_id": "return_home",
+    "text": "Eligible home products can be returned within 10 days of delivery if they are unused and in resalable condition"
+  },
+  {
+    "chunk_id": "return_home_chunk_2",
+    "document_id": "return_home",
+    "text": "Products damaged after delivery through customer use may not qualify for return"
+  },
+  {
+    "chunk_id": "return_damaged_chunk_1",
+    "document_id": "return_damaged",
+    "text": "A damaged or defective item should be reported through the order support flow as soon as possible after delivery"
+  },
+  {
+    "chunk_id": "return_damaged_chunk_2",
+    "document_id": "return_damaged",
+    "text": "The support team may request photographs or other evidence before approving the return"
+  },
+  {
+    "chunk_id": "return_wrong_item_chunk_1",
+    "document_id": "return_wrong_item",
+    "text": "If the delivered item does not match the item ordered, the customer can raise a return request through the order support flow"
+  },
+  {
+    "chunk_id": "return_wrong_item_chunk_2",
+    "document_id": "return_wrong_item",
+    "text": "The returned item should include the product and accessories received with the shipment"
+  },
+  {
+    "chunk_id": "return_condition_chunk_1",
+    "document_id": "return_condition",
+    "text": "Returned products must generally be unused and in the condition required by their category policy"
+  },
+  {
+    "chunk_id": "return_condition_chunk_2",
+    "document_id": "return_condition",
+    "text": "Tags, accessories, manuals, and original packaging should be retained when applicable"
+  },
+  {
+    "chunk_id": "cod_refund_chunk_1",
+    "document_id": "cod_refund",
+    "text": "For an approved Cash on Delivery return, the refund is processed after the returned item passes the applicable verification"
+  },
+  {
+    "chunk_id": "cod_refund_chunk_2",
+    "document_id": "cod_refund",
+    "text": "Customers should expect the refund to reach their linked bank account within 5 to 7 business days after processing"
+  },
+  {
+    "chunk_id": "prepaid_refund_chunk_1",
+    "document_id": "prepaid_refund",
+    "text": "For an approved prepaid-order return, the refund is initiated after the returned item passes the applicable verification"
+  },
+  {
+    "chunk_id": "prepaid_refund_chunk_2",
+    "document_id": "prepaid_refund",
+    "text": "The amount is normally credited back to the original payment method within 5 to 7 business days"
+  },
+  {
+    "chunk_id": "delivery_standard_chunk_1",
+    "document_id": "delivery_standard",
+    "text": "Standard delivery usually takes 3 to 7 business days after the order is confirmed"
+  },
+  {
+    "chunk_id": "delivery_standard_chunk_2",
+    "document_id": "delivery_standard",
+    "text": "The estimated delivery date shown for the order is the primary reference for the expected delivery timeline"
+  },
+  {
+    "chunk_id": "delivery_delayed_chunk_1",
+    "document_id": "delivery_delayed",
+    "text": "If an order passes its estimated delivery date, the customer can check the latest shipment status from the order page"
+  },
+  {
+    "chunk_id": "delivery_delayed_chunk_2",
+    "document_id": "delivery_delayed",
+    "text": "A delivery delay does not automatically mean that the order has been cancelled"
+  },
+  {
+    "chunk_id": "reverse_pickup_chunk_1",
+    "document_id": "reverse_pickup",
+    "text": "Reverse pickup is available for eligible return requests where pickup service is supported for the delivery address"
+  },
+  {
+    "chunk_id": "reverse_pickup_chunk_2",
+    "document_id": "reverse_pickup",
+    "text": "The returned product must satisfy the applicable category and condition requirements"
+  },
+  {
+    "chunk_id": "reverse_pickup_failed_chunk_1",
+    "document_id": "reverse_pickup_failed",
+    "text": "If a scheduled reverse pickup cannot be completed, another pickup attempt may be arranged depending on serviceability"
+  },
+  {
+    "chunk_id": "reverse_pickup_failed_chunk_2",
+    "document_id": "reverse_pickup_failed",
+    "text": "Customers should keep the eligible product ready with its required accessories and packaging"
+  },
+  {
+    "chunk_id": "exchange_chunk_1",
+    "document_id": "exchange",
+    "text": "Exchange is available only for products and situations where the applicable category policy supports exchange"
+  },
+  {
+    "chunk_id": "exchange_chunk_2",
+    "document_id": "exchange",
+    "text": "The replacement is subject to stock availability and the same required product-condition checks"
+  },
+  {
+    "chunk_id": "non_returnable_chunk_1",
+    "document_id": "non_returnable",
+    "text": "Some product categories may be non-returnable because of hygiene, safety, personalization, or other product-specific restrictions"
+  },
+  {
+    "chunk_id": "non_returnable_chunk_2",
+    "document_id": "non_returnable",
+    "text": "The return eligibility displayed on the order page takes precedence for the individual item"
+  }
+]
