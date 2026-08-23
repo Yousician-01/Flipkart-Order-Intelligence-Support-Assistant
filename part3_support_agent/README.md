@@ -142,3 +142,216 @@ The evaluation includes visible per-query arithmetic.
 One query involving a wrong-item return was not successfully retrieved in the
 top three results. This remains as a genuine retrieval result rather than
 being artificially removed or replaced.
+
+---
+
+## 6. Part 1 — Return Risk Tool
+
+Implemented `check_return_risk(order_features)` as a real model-backed tool
+using Part 1's saved Random Forest artifact:
+
+```text
+models/return_risk_model.pkl
+```
+
+The tool does not retrain or recreate the model. It loads the saved fitted
+pipeline and calls `predict_proba()`.
+
+The risk buckets are anchored to Part 1's Random Forest F1-maximizing
+threshold, `t*_rf = 0.46`:
+
+| Return probability | Risk bucket |
+| --- | --- |
+| Probability < 0.46 | Low |
+| 0.46 ≤ Probability < 0.61 | Medium |
+| Probability ≥ 0.61 | High |
+
+The high-risk cutoff is `0.46 + 0.15 = 0.61`.
+
+### Artifact verification
+
+The saved Part 1 model was independently loaded outside the Part 3 tool and
+called directly with the same order features. Both paths produced:
+
+| Output | Result |
+| --- | --- |
+| Return probability | 0.6696 |
+| Risk bucket | High |
+
+> **Answer:** This verifies that the Part 3 tool uses the actual saved Part 1
+> model artifact rather than a hardcoded or reimplemented model.
+
+The independent verification script is retained at:
+
+```text
+verification/
+└── verify_return_risk.py
+```
+
+---
+
+## 7. Part 2 — Product Image Classification Tool
+
+Implemented `classify_product_image(image_path)` using Part 2's saved image
+classifier:
+
+```text
+models/product_classifier.pt
+```
+
+The tool recreates the ResNet-18 architecture used in Part 2, loads the saved
+weights, applies the same preprocessing pipeline, and runs inference on the
+supplied image.
+
+```text
+Input image
+    ↓
+Grayscale → 3 channels
+    ↓
+Resize → 224 × 224
+    ↓
+ToTensor
+    ↓
+ImageNet normalization
+    ↓
+ResNet-18
+    ↓
+10-class prediction
+```
+
+The tool was tested using the real committed sample image
+`data/sample_images/00000_Ankle_boot.png`.
+
+| Output | Result |
+| --- | --- |
+| Category | Ankle boot |
+| Confidence | 0.9945 |
+
+### Artifact verification
+
+The saved Part 2 model was independently loaded and run directly on the same
+committed PNG. Direct model inference returned the same category and
+confidence: **Ankle boot** at **0.9945**.
+
+> **Answer:** This verifies that the Part 3 tool calls the actual saved Part 2
+> classifier.
+
+The independent verification scripts are retained at:
+
+```text
+verification/
+├── verify_return_risk.py
+└── verify_product_classifier.py
+```
+
+---
+
+## 8. LangGraph Agent Foundation
+
+The initial LangGraph structure has been implemented. The graph contains five
+nodes and uses a conditional edge to branch according to detected intent.
+
+```text
+START
+  ↓
+Intent
+  ↓
+Conditional Routing
+  ├── Policy Retrieval
+  ├── Return Risk
+  └── Product Classification
+          ↓
+      Response
+          ↓
+         END
+```
+
+The graph therefore has more than the required four nodes.
+
+| Intent | Graph branch | Real component |
+| --- | --- | --- |
+| `policy` | Policy Retrieval | `PolicyRetriever` |
+| `return_risk` | Return Risk | `check_return_risk()` |
+| `product_category` | Product Classification | `classify_product_image()` |
+
+All three branches have been tested successfully with real outputs.
+
+---
+
+## 9. Short-Term Conversational State
+
+Short-term conversational state uses LangGraph's `MemorySaver` checkpointer
+and conversation-specific `thread_id` values. State is retained within a
+conversation and reset for a new thread.
+
+This behavior was independently verified with the return-risk tool.
+
+### Same conversation
+
+| Turn | Message / result |
+| --- | --- |
+| 1 | User: “What is the return risk for this order?” |
+| 1 result | `return_probability = 0.6696`; `risk_bucket = High` |
+| 2 | User: “Tell me about the result from before.” |
+| 2 result | Previous tool result remains available: `0.6696`, `High` |
+
+### Fresh conversation
+
+A graph invocation using a different `thread_id` was started with the same
+follow-up-style message: “Tell me about the result from before.” The previous
+tool result was `None`.
+
+> **Answer:** State is retained within one conversation but is not carried into
+> a newly started conversation.
+
+The intent classifier used for this early graph verification is temporary. The
+final intent-classification mechanism will be implemented during the
+prompt-engineering stage using the required few-shot examples.
+
+---
+
+## Current Status
+
+| Component | Status |
+| --- | --- |
+| Policy Knowledge Base | ✅ |
+| Sentence-wise Chunking | ✅ |
+| Local Embeddings | ✅ |
+| FAISS Index | ✅ |
+| Policy Retriever | ✅ |
+| Retrieval Evaluation | ✅ |
+| Part 1 Return Risk Tool | ✅ |
+| Part 1 Artifact Verification | ✅ |
+| Part 2 Image Classifier | ✅ |
+| Part 2 Artifact Verification | ✅ |
+| LangGraph Structure | ✅ |
+| Conditional Routing | ✅ |
+| Real Tool Integration | ✅ |
+| Short-term State | ✅ |
+| Fresh Conversation Reset | ✅ |
+
+The remaining work is the final agent layer:
+
+```text
+Prompt Engineering
+    ↓
+Intent Classification
+    ↓
+MOCK_LLM
+    ↓
+Structured JSON Responses
+    ↓
+Prompt-Injection Guardrail
+    ↓
+Groundedness Guardrail
+    ↓
+8+ Test Conversations
+    ↓
+Saved Transcripts
+    ↓
+Final README
+```
+
+> **Note:** This README remains a temporary development record. It will be
+> replaced by the final Part 3 README after all requirements and acceptance
+> criteria have been completed.
