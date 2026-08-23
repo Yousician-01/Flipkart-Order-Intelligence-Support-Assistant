@@ -24,3 +24,10 @@ class AgentState(TypedDict, total=False):
 
     # Final structured response
     response: dict | None
+
+    # Input guard
+    input_blocked: bool
+    input_guard_reason: str | None
+
+    # Groundedness guard
+    grounding_result: dict | None

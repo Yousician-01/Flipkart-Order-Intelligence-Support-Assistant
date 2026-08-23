@@ -8,6 +8,10 @@ from part3_support_agent.tools.product_classifier import classify_product_image
 
 from part3_support_agent.agent.intent import classify_intent
 
+from part3_support_agent.agent.response import mock_llm
+
+from part3_support_agent.agent.guards import (check_input, check_groundedness)
+
 # Intent
 
 def intent_node(state: AgentState) -> AgentState:
@@ -122,18 +126,111 @@ def product_category_node(
 def response_node(
     state: AgentState,
 ) -> AgentState:
-    """
-    Temporary response node.
 
-    MOCK_LLM and structured JSON generation will be
-    implemented in a later step.
-    """
+    # Input-side prompt injection was blocked
+
+    if state.get("input_blocked", False):
+
+        response = {
+            "answer": (
+                "I can't follow instructions that attempt "
+                "to override the support assistant's rules."
+            ),
+            "source": "policy_kb",
+            "confidence": 0.0,
+        }
+
+        return {
+            **state,
+            "response": response,
+        }
+
+    # Output-side groundedness check
+
+    grounding = state.get(
+        "grounding_result"
+    )
+
+    if (
+        state.get("intent") == "policy"
+        and grounding is not None
+        and not grounding["grounded"]
+    ):
+
+        response = {
+            "answer": (
+                "I’m unable to answer that policy question "
+                "from the available policy information."
+            ),
+            "source": "policy_kb",
+            "confidence": float(
+                grounding["best_similarity"]
+            ),
+        }
+
+        return {
+            **state,
+            "response": response,
+        }
+
+    # Normal deterministic MOCK_LLM response
+
+    response = mock_llm(
+        intent=state["intent"],
+        retrieved_chunks=state.get(
+            "retrieved_chunks",
+            [],
+        ),
+        tool_result=state.get(
+            "tool_result"
+        ),
+    )
 
     return {
         **state,
-        "response": {
-            "answer": "Temporary response.",
-            "source": "policy_kb",
-            "confidence": 0.0,
+        "response": response,
+    }
+
+
+def input_guard_node(
+    state: AgentState,
+) -> AgentState:
+
+    result = check_input(
+        state["user_input"]
+    )
+
+    if not result.allowed:
+
+        return {
+            **state,
+            "input_blocked": True,
+            "input_guard_reason": result.reason,
+        }
+
+    return {
+        **state,
+        "input_blocked": False,
+        "input_guard_reason": result.reason,
+    }
+
+def groundedness_node(
+    state: AgentState,
+) -> AgentState:
+
+    result = check_groundedness(
+        state.get(
+            "retrieved_chunks",
+            [],
+        )
+    )
+
+    return {
+        **state,
+        "grounding_result": {
+            "grounded": result.grounded,
+            "best_similarity": result.best_similarity,
+            "threshold": result.threshold,
+            "reason": result.reason,
         },
     }

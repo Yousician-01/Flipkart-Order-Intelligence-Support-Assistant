@@ -12,8 +12,9 @@ def classify_intent(
     """
     Deterministic intent classification used by MOCK_LLM mode.
 
-    The classification follows the same intent categories and
-    few-shot routing examples defined in prompts.py.
+    The classifier uses the intent categories and few-shot
+    examples defined in prompts.py and can use existing
+    conversation state to interpret follow-up requests.
 
     No network calls or API keys are required.
     """
