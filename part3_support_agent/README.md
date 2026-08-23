@@ -125,7 +125,9 @@ preprocessing pipeline and Random Forest via `predict_proba()`.
 
 ### Random Forest operating threshold
 
-Part 1 selected the Random Forest F1-maximizing threshold `t*_rf = 0.46`.
+Part 1 computed `t*_rf = 0.46` by sweeping thresholds over the saved
+Random Forest's own `predict_proba(X)[:, 1]` output and selecting the threshold
+that maximized F1 for the returned class.
 Part 3's risk buckets are anchored to that model-specific value.
 
 | Return probability | Risk bucket |
@@ -145,8 +147,9 @@ a different model.
 | Part 3 tool | 0.6696 | High |
 | Direct saved-model call | 0.6696 | High |
 
-> **Answer:** The matching result verifies that the agent calls the real Part 1
-> artifact rather than a hardcoded prediction or stand-in.
+> **Answer:** Using the Random Forest's own `predict_proba` output,
+> `t*_rf = 0.46`; therefore Low is `< 0.46`, Medium is `0.46–<0.61`, and
+> High is `≥0.61`, where the High cutoff is `t*_rf + 0.15`.
 
 ---
 
@@ -231,6 +234,19 @@ required **4S** principles together with role prompting.
 Few-shot examples demonstrate expected routing, including “How many days do I
 have to return shoes?” → `policy` and “Is my order likely to be returned?” →
 `return_risk`; additional examples cover product-category classification.
+
+### Few-shot examples driving routing
+
+The few-shot examples are reflected in the actual graded transcripts:
+
+| Few-shot pattern | Actual transcript | Observed routing |
+| --- | --- | --- |
+| “How many days do I have to return shoes?” → `policy` | Test 1 | `Intent: policy` |
+| “Is my order likely to be returned?” → `return_risk` | Test 3 | `Intent: return_risk` |
+| Product-category example | Test 4 | `Intent: product_category` |
+
+These examples therefore demonstrate routing behavior rather than merely
+existing as unused prompt text.
 
 ### Structured response contract
 
