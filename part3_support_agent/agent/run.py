@@ -61,6 +61,7 @@ def main():
 
     print("User: Tell me about the result from before.")
 
+    print(f"Intent: {turn_2.get('intent')}")
     print(
         f"Tool result still in state: "
         f"{turn_2.get('tool_result')}"
@@ -89,6 +90,7 @@ def main():
 
     print("User: Tell me about the result from before.")
 
+    print(f"Intent: {fresh_turn.get('intent')}")
     print(
         f"Tool result in fresh state: "
         f"{fresh_turn.get('tool_result')}"

@@ -1,18 +1,12 @@
-import re
-
 from .state import AgentState
 
-from part3_support_agent.retrieval.retriever import (
-    PolicyRetriever,
-)
+from part3_support_agent.retrieval.retriever import PolicyRetriever
 
-from part3_support_agent.tools.return_risk import (
-    check_return_risk,
-)
+from part3_support_agent.tools.return_risk import check_return_risk
 
-from part3_support_agent.tools.product_classifier import (
-    classify_product_image,
-)
+from part3_support_agent.tools.product_classifier import classify_product_image
+
+from part3_support_agent.agent.intent import classify_intent
 
 # Intent
 
@@ -25,33 +19,10 @@ def intent_node(state: AgentState) -> AgentState:
     added during Task 6.
     """
 
-    user_input = state["user_input"].lower()
-
-    if any(
-        word in user_input
-        for word in [
-            "return risk",
-            "risk of return",
-            "likely to return",
-            "return probability",
-        ]
-    ):
-        intent = "return_risk"
-
-    elif any(
-        word in user_input
-        for word in [
-            "image",
-            "category",
-            "classify",
-            "what product",
-            "product type",
-        ]
-    ):
-        intent = "product_category"
-
-    else:
-        intent = "policy"
+    intent = classify_intent(
+        user_input=state["user_input"],
+        conversation_state=state
+    )
 
     return {
         **state,
